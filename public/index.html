@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SafeTour India</title>
+    
+    <!-- Google Fonts: Outfit & Inter for premium typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@300;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- FontAwesome styling -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ==========================================
+         ONBOARDING / REGISTRATION VIEW 
+         ========================================== -->
+    <div id="onboardingView" class="view-container">
+        <!-- Glassmorphism Registration Card -->
+        <div class="glass-card premium-shadow animate-fade-up">
+            <div class="brand-header">
+                <i class="fa-solid fa-shield-halved text-gradient"></i>
+                <h1 class="text-gradient">SafeTour</h1>
+            </div>
+            <p class="subtitle">Secure your journeys across India. Register your trusted emergency contacts below.</p>
+            
+            <form id="registrationForm">
+                <div class="form-group">
+                    <label>Your Full Name</label>
+                    <div class="input-wrapper">
+                        <i class="fa-regular fa-user"></i>
+                        <input type="text" id="userName" placeholder="John Doe" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Your Phone Number</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-mobile-screen"></i>
+                        <input type="tel" id="userPhone" placeholder="+91 9876543210" required>
+                    </div>
+                </div>
+
+                <div id="emergencyContactsWrapper">
+                    <div class="emergency-contact-item">
+                        <div class="divider"><span>Emergency Contact 1</span></div>
+                        <div class="form-row">
+                            <div class="form-group half">
+                                <label>Name</label>
+                                <input type="text" class="contactName" placeholder="Mom / Friend" required>
+                            </div>
+                            <div class="form-group half">
+                                <label>Phone</label>
+                                <input type="tel" class="contactPhone" placeholder="Contact number" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="button" id="addContactBtn" class="btn-outline ripple" style="margin-bottom: 20px; width: 100%;">
+                    <i class="fa-solid fa-plus"></i> Add One More Number
+                </button>
+
+                <button type="submit" id="submitRegBtn" class="btn-primary ripple">
+                    <span>Enter SafeTour</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ==========================================
+         MAIN APP VIEW 
+         ========================================== -->
+    <div id="mainAppView" class="view-container hidden">
+        
+        <!-- App Header -->
+        <header class="app-header glassmorphism">
+            <div class="header-logo">
+                <button id="sidebarToggleBtn" class="btn-icon mobile-only" style="margin-right:10px;"><i class="fa-solid fa-bars"></i></button>
+                <i class="fa-solid fa-shield-halved text-primary"></i>
+                <span>SafeTour India</span>
+            </div>
+            <div class="header-actions">
+                <div class="avatar" id="avatarDisplay">J</div>
+            </div>
+        </header>
+
+        <!-- Main Content Area with padding for bottom nav -->
+        <main class="app-content content-pad-bottom">
+            
+            <!-- Hero / SOS Card -->
+            <section class="section">
+                <div class="sos-card prominent-shadow">
+                    <h2>Emergency Assistance</h2>
+                    <p>Tap below to instantly alert your registered contacts with your live location.</p>
+                    <button id="sosButton" class="btn-sos pulse-glow">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>SEND SOS</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Map View -->
+            <section class="section" id="locationSection">
+                <div class="section-title">
+                    <h3>📍 Live Tracking</h3>
+                    <button class="btn-icon" id="recalibrateBtn" title="Recalibrate Location">
+                        <i class="fa-solid fa-location-crosshairs"></i>
+                    </button>
+                </div>
+                
+                <div class="map-container premium-shadow">
+                    <div id="map"></div>
+                    <!-- Status Overlay -->
+                    <div class="map-status" id="locationStatus">
+                        <i class="fa-solid fa-spinner fa-spin"></i> Locating...
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Tips (Extracted from user's content) -->
+            <section class="section" id="tipsSection">
+                <div class="section-title">
+                    <h3>🛡️ Safety Checklist</h3>
+                </div>
+                <div class="horizontal-scroll">
+                    <div class="tip-card premium-shadow">
+                        <i class="fa-solid fa-user-shield text-primary"></i>
+                        <h4>Stay Aware</h4>
+                        <p>Avoid isolated areas at night and secure your belongings.</p>
+                    </div>
+                    <div class="tip-card premium-shadow">
+                        <i class="fa-solid fa-notes-medical text-primary"></i>
+                        <h4>Health</h4>
+                        <p>Prefer bottled water and carry emergency medications.</p>
+                    </div>
+                    <div class="tip-card premium-shadow">
+                        <i class="fa-solid fa-truck-fast text-primary"></i>
+                        <h4>Transport</h4>
+                        <p>Use registered or app-based cabs instead of unknown rides.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DOs & DON'Ts -->
+            <section class="section" id="dosDontsSection">
+                <div class="section-title">
+                    <h3>✅ Do’s & ❌ Don’ts <span id="locationContextLabel" style="font-size: 0.7em; color: var(--primary);"></span></h3>
+                </div>
+                <div class="split-cards">
+                    <div class="tip-card premium-shadow">
+                        <h4 class="text-success">✅ Do’s</h4>
+                        <ul class="styled-list" id="dynamicDos">
+                            <li>Keep copies of documents</li>
+                            <li>Use registered taxis</li>
+                            <li>Respect local culture</li>
+                        </ul>
+                    </div>
+                    <div class="tip-card premium-shadow">
+                        <h4 class="text-danger">❌ Don’ts</h4>
+                        <ul class="styled-list" id="dynamicDonts">
+                            <li>Don’t share personal info</li>
+                            <li>Avoid unknown shortcuts</li>
+                            <li>Don’t carry large cash</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- QUIZ -->
+            <section class="section" id="quizSection">
+                <div class="section-title">
+                    <h3>🧠 Safety Quiz</h3>
+                </div>
+                <div class="quiz-card premium-shadow">
+                    <p class="quiz-q">What should you do if you lose your wallet?</p>
+                    <div class="quiz-actions">
+                        <button class="btn-outline" onclick="checkQuiz('report')">Report to police</button>
+                        <button class="btn-outline" onclick="checkQuiz('ignore')">Ignore & continue</button>
+                    </div>
+                    <div id="quizResult" class="quiz-result hidden"></div>
+                </div>
+            </section>
+
+            <!-- REPORT UNSAFE AREA -->
+            <section class="section" id="reportSection">
+                <div class="section-title">
+                    <h3>⚠️ Report Unsafe Zone</h3>
+                </div>
+                <div class="glass-card premium-shadow">
+                    <p style="margin-bottom: 15px;">Help other tourists by reporting areas with harassment, theft, or poor lighting.</p>
+                    <form id="reportForm">
+                        <div class="form-group">
+                            <label>Title</label>
+                            <input type="text" id="reportTitle" placeholder="e.g. Scammers near monument" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="reportDesc" rows="3" placeholder="Describe the safety concern..." required style="width:100%; border-radius:10px; padding:10px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.2); color:white; font-family: 'Inter', sans-serif; resize:vertical;"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Severity</label>
+                            <select id="reportSeverity" required style="width:100%; border-radius:10px; padding:10px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.2); color:white;">
+                                <option value="Low">Low (Suspicious)</option>
+                                <option value="Medium" selected>Medium (Harassment/Scam)</option>
+                                <option value="High">High (Theft/Robbery)</option>
+                                <option value="Critical">Critical (Danger)</option>
+                            </select>
+                        </div>
+                        <button type="submit" id="submitReportBtn" class="btn-primary ripple" style="width:100%; margin-top:15px;">
+                            <i class="fa-solid fa-paper-plane"></i> Submit Report
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Advanced Sidebar Navigation -->
+        <aside id="sidebar" class="sidebar glassmorphism">
+            <div class="sidebar-header">
+                <h2>Menu</h2>
+                <button id="closeSidebarBtn" class="btn-icon mobile-only"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#locationSection" class="nav-item active"><i class="fa-solid fa-house"></i> <span>Home (Map)</span></a>
+                <a href="#tipsSection" class="nav-item"><i class="fa-regular fa-compass"></i> <span>Safety Tips</span></a>
+                <a href="#dosDontsSection" class="nav-item"><i class="fa-solid fa-list-check"></i> <span>Do's & Don'ts</span></a>
+                <a href="#reportSection" class="nav-item"><i class="fa-solid fa-map-pin"></i> <span>Report Unsafe Area</span></a>
+                <a href="javascript:void(0)" class="nav-item" onclick="openProfile()"><i class="fa-regular fa-user"></i> <span>My Profile</span></a>
+                <a href="#" class="nav-item" onclick="confirmLogout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> <span>Exit App</span></a>
+            </nav>
+        </aside>
+
+        <!-- Floating SOS Button for Mobile -->
+        <button class="fab-sos mobile-fab pulse-glow" onclick="document.getElementById('sosButton').click()">
+            <i class="fa-solid fa-phone"></i>
+        </button>
+    </div>
+
+    <!-- PROFILE VIEW MODAL -->
+    <div id="profileModal" class="modal hidden glassmorphism-overlay">
+        <div class="glass-card premium-shadow animate-fade-up">
+            <div class="modal-header">
+                <h2 style="color: white; margin: 0;">Your Profile</h2>
+                <button class="btn-icon" onclick="closeProfile()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="profileContent" style="margin-top:20px; color: #cbd5e1;">
+                <p>Loading profile...</p>
+            </div>
+            <button class="btn-danger ripple" style="width:100%; margin-top:20px;" onclick="confirmLogout()">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out & Forget Me
+            </button>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toastMessage">Success</span>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
